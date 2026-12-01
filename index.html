@@ -5,7 +5,7 @@
         <link rel="icon" type="image/png" href="favicon.png">
         <meta charset="UTF-8">
         <meta name="keywords" content="Mutterkuh, Grossenbacher, Grauvieh, Oberthal, Landwirtschaftsbetrieb, Emmental, Direktvermarktung">
-        <meta name="description" content="Landwirtschaftsbetrieb im Oberthal, mit Mutterkuhhaltung und Ackerbau.">
+        <meta name="description" content="Landwirtschaftsbetrieb im Oberthal, mit Mutterkuhhaltung, Direktvermarktung und Ackerbau.">
         <meta name="author" content="Grossenbacher-Oberthal">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="color-scheme" content="light">
@@ -127,8 +127,7 @@
                 background:rgba(0, 0, 0, 0.78);
             }
 
-            .galerie-kopf,
-            .galerie-steuerung {
+            .galerie-kopf {
                 display:flex;
                 align-items:center;
                 justify-content:space-between;
@@ -161,9 +160,10 @@
 
             .galerie-bild {
                 display:block;
-                width:100%;
+                width:auto;
+                max-width:100%;
                 max-height:70vh;
-                margin:20px auto;
+                margin:0;
                 object-fit:contain;
                 background:#171717;
                 touch-action:pan-y;
@@ -171,13 +171,19 @@
 
             .galerie-bild-bereich {
                 position:relative;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                width:100%;
+                height:70vh;
+                max-height:calc(100vh - 220px);
                 margin:20px 0;
             }
 
             .galerie-bild-bereich .galerie-bild {
                 position:relative;
                 z-index:1;
-                margin:0 auto;
+                max-height:100%;
             }
 
             .galerie-bildbereich-klick {
@@ -186,10 +192,16 @@
                 bottom:0;
                 width:50%;
                 z-index:2;
+                display:flex;
+                align-items:center;
+                color:white;
                 padding:0 !important;
                 border:0 !important;
                 border-radius:0 !important;
                 background:transparent !important;
+                font-size:clamp(40px, 8vw, 64px) !important;
+                line-height:1;
+                text-shadow:0 1px 5px #000, 0 0 10px #000;
                 cursor:pointer;
             }
 
@@ -198,12 +210,34 @@
                 outline-offset:-6px;
             }
 
+            .galerie-bildbereich-klick:hover,
+            .galerie-bildbereich-klick:focus-visible {
+                background:transparent !important;
+            }
+
             #galerie-bild-vorheriger {
                 left:0;
+                justify-content:flex-start;
+                padding-left:12px !important;
             }
 
             #galerie-bild-naechstes {
                 right:0;
+                justify-content:flex-end;
+                padding-right:12px !important;
+            }
+
+            #galerie-bild-vorheriger::before {
+                content:"‹";
+            }
+
+            #galerie-bild-naechstes::before {
+                content:"›";
+            }
+
+            .galerie-steuerung {
+                display:flex;
+                justify-content:center;
             }
 
             .galerie-zaehler {
@@ -309,9 +343,6 @@
                     padding:16px;
                 }
 
-                .galerie-steuerung button {
-                    padding:8px 10px;
-                }
             }
 
             @media (min-width: 641px) {
@@ -535,9 +566,7 @@
                 <button class="galerie-bildbereich-klick" id="galerie-bild-naechstes" type="button" aria-label="Nächstes Bild"></button>
             </div>
             <div class="galerie-steuerung">
-                <button type="button" id="galerie-zurueck">Zurück</button>
                 <span class="galerie-zaehler" id="galerie-zaehler" aria-live="polite"></span>
-                <button type="button" id="galerie-weiter">Weiter</button>
             </div>
         </dialog>
 
@@ -667,8 +696,6 @@
                 });
             });
 
-            document.getElementById("galerie-zurueck").addEventListener("click", () => zeigeBild(aktuellesBild - 1));
-            document.getElementById("galerie-weiter").addEventListener("click", () => zeigeBild(aktuellesBild + 1));
             let wischUnterdrueckenBis = 0;
             const bildVorheriger = document.getElementById("galerie-bild-vorheriger");
             const bildNaechstes = document.getElementById("galerie-bild-naechstes");
@@ -700,7 +727,16 @@
             }, { passive: true });
 
             galerieDialog.addEventListener("click", (event) => {
-                if (event.target === galerieDialog) galerieDialog.close();
+                if (event.target !== galerieDialog) return;
+
+                const dialogBereich = galerieDialog.getBoundingClientRect();
+                const ausserhalbDialog =
+                    event.clientX < dialogBereich.left ||
+                    event.clientX > dialogBereich.right ||
+                    event.clientY < dialogBereich.top ||
+                    event.clientY > dialogBereich.bottom;
+
+                if (ausserhalbDialog) galerieDialog.close();
             });
 
             galerieDialog.addEventListener("keydown", (event) => {
